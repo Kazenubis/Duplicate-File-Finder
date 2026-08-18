@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Duplicate File Finder</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="wrap">
+    <p class="eyebrow">Local file utility</p>
+    <h1>Duplicate File Finder</h1>
+    <p class="subtitle">Scans a folder for byte-identical files (compared by SHA-256 content hash, not filename) and shows how much space you'd get back by keeping just one copy of each.</p>
+
+    <div class="card">
+      <h2>Scan a folder</h2>
+      <form method="post">
+        <div class="field">
+          <label for="folder">Folder path</label>
+          <input type="text" id="folder" name="folder" value="{{ folder }}" placeholder="/home/you/Downloads" required>
+        </div>
+        <button type="submit">Scan</button>
+      </form>
+      {% if error %}<p class="hint" style="color: var(--critical);">{{ error }}</p>{% endif %}
+    </div>
+
+    {% if groups is not none %}
+    <div class="card">
+      <h2>Results</h2>
+      {% if groups %}
+        <p class="subtitle" style="margin-bottom:1rem;">
+          <span class="badge good">{{ groups|length }} duplicate group{{ 's' if groups|length != 1 else '' }}</span>
+          &nbsp;<span class="badge warning">{{ total_reclaimable }} reclaimable</span>
+        </p>
+        {% for group in groups %}
+        <div style="margin-bottom:1.25rem; padding-bottom:1.25rem; border-bottom:1px solid var(--border);">
+          <p class="mono" style="color:var(--ink-muted); font-size:0.8rem; margin:0 0 0.4rem;">
+            hash {{ group.hash }}… &middot; {{ group.count }} copies &middot; {{ group.size_each }} each
+          </p>
+          <table>
+            {% for f in group.files %}
+            <tr><td class="mono">{{ f }}</td></tr>
+            {% endfor %}
+          </table>
+        </div>
+        {% endfor %}
+        <p class="hint">This view is read-only by design. To actually remove duplicates, use the CLI: <code>python3 dedupe.py --delete &lt;folder&gt;</code> (see README).</p>
+      {% else %}
+        <p class="empty-state">No duplicates found — this folder is clean.</p>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+</body>
+</html>
